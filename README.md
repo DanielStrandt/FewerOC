@@ -160,4 +160,3 @@ validated environment and workload; your results will vary. The per-request
 admission rule reduces estimated request size; it does not guarantee
 whole-task token or cost reductions for every workload.*
 
-
