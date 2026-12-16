@@ -2,67 +2,82 @@
 
 **Same coding tasks. About one-third fewer tokens on context-heavy work.**
 
-FewerOC is a token-economy plugin for [OpenCode](https://opencode.ai). It
-reduces the redundant context that coding agents re-send on every request —
-verbose logs, superseded file reads, bulky JSON, duplicate tool results — using
-deterministic local optimization. One file, zero configuration, no additional
-model calls.
-
-The runtime plugin is distributed through this repository's **Releases** page.
-The repository itself contains documentation, benchmark evidence, and
-verification tools.
+Your agent does not need to pay for the same context over and over. FewerOC is
+a small [OpenCode](https://opencode.ai) plugin that reduces what gets re-sent
+with each model request: noisy logs, old file reads, bulky JSON, and duplicate
+tool results. It works locally with deterministic rules. **No extra model
+calls. No configuration. No telemetry. One file.**
 
 **Proprietary freeware — free for personal and commercial use.**
 
-- **Download:** `feweroc.js` from this repository's **Releases** page (one file, 78,241 bytes)
-- **SHA-256:** `67F52EE5C8498777E8F019A5CF581FCAC0538912615C81BF0A9B255DA10AFF5C`
-- **Install:** copy to `.opencode/plugins/`, run `/reload` — [3 steps](INSTALL.md)
-- **Verified on:** OpenCode v2.5.1 (Windows 11), DeepSeek V4 Flash via DeepInfra
+[Download `feweroc.js`](https://github.com/DanielStrandt/FewerOC/releases/download/v1.5.0/feweroc.js) · [Install in three steps](INSTALL.md) · [See the evidence](BENCHMARK.md) · [Read the license](LICENSE.txt)
+
+Current release: **v1.5.0** · 78,241 bytes · SHA-256:
+`67F52EE5C8498777E8F019A5CF581FCAC0538912615C81BF0A9B255DA10AFF5C`
 
 ---
 
+## Why use it
+
+- **Spend fewer tokens on repetition.** Long sessions, noisy builds, and large
+  repositories can keep resending information the model has already seen.
+- **Keep your history.** FewerOC adjusts only the outgoing request. Persisted
+  OpenCode conversation history is never rewritten.
+- **Keep the clues.** Errors, warnings, file locations, and expected/got values
+  remain available when logs are reduced.
+- **Recover exact originals.** Omitted content gets a digest-verified handle
+  bound to the session and project that produced it.
+- **Install it and move on.** One file, no external dependencies, no account,
+  and no options to tune.
+
 ## Measured results
 
-Two internal 560-episode live validation suites (1,120 episodes,
-**191,382,887 provider-reported tokens**), every episode functionally verified
-by executing the project's own tests. These were collected on the historical
-v1.3.2 build; the 1.5.0 artifact adds recovery-isolation and retention
-corrections and was re-verified with the deterministic benchmark, a 330-request
-soak, security regressions, and smoke tests (see [BENCHMARK.md](BENCHMARK.md)).
+Across two internal live validation suites: **1,120 coding episodes** and
+**191,382,887 provider-reported tokens**. Each episode's task result was
+checked with the project's own tests.
 
 | Suite | Episodes | Pooled token savings | 95% CI |
 |---|---:|---:|---|
 | Material-rich (long sessions, logs, large repos/JSON) | 560 | **34.5%** | 25.9–40.1% |
 | General all-category | 560 | **29.0%** | 17.0–35.7% |
-| Deterministic identical-request benchmark | 10 scenarios | **60.5%** | estimator-based |
 
-- Task completion: **268/280 vs 267/280** verified (material suite); **268/280 vs 271/280** (general suite). Differences are within model sampling variance; all observed failures were model- or provider-side.
+- **60.5% estimated reduction** in the 10-scenario deterministic
+  identical-request benchmark.
+- Task completion: **268/280 with FewerOC vs 267/280 without** (material suite);
+  **268/280 vs 271/280** (general suite). These observed differences are within
+  model sampling variance.
 - **0 plugin errors** across all 1,120 episodes.
+- **0 observed request-growth violations** across the 10 deterministic
+  scenarios, under the stated estimator-based measurement method.
 - Median paired-episode savings: 28.2% (material), 15.4% (general).
 - Estimated cost per verified successful task: **$0.0042 vs $0.0055** (material suite, list prices).
 - Estimated monetary savings: **24.4%** (material), **22.6%** (general) — *estimated from recorded provider list prices, not invoices.*
 
-Unfavorable results are published too: in the general suite, four small-task
-categories averaged slightly negative (model step-count variance), and one
-category in the material suite (a very large greenfield spec) is unreliable in
-both arms at this model tier. Details: [BENCHMARK.md](BENCHMARK.md),
-[benchmarks/RESULTS.md](benchmarks/RESULTS.md).
-
-**Scope:** the material-rich suite intentionally targets workloads with more
-compressible context. It is not representative of every coding workload. The
-general suite is the broader estimate.
+**What those numbers mean:** the live suites ran on the historical **v1.3.2**
+build, not the distributed **v1.5.0** file. Version 1.5.0 adds recovery
+isolation and retention corrections; it passed a deterministic benchmark,
+330-request soak, security regressions, and smoke tests. No new live campaign
+was run on 1.5.0. The material-rich suite deliberately favors workloads with
+compressible context; the general suite is the broader estimate. Four small
+categories in the general suite averaged slightly negative, and one very large
+greenfield category was unreliable in both arms. See [BENCHMARK.md](BENCHMARK.md)
+and [full per-category results](benchmarks/RESULTS.md).
 
 ---
 
-## Install
+## Install in three steps
 
-1. Download `feweroc.js` from this repository's **Releases** page.
-2. Copy it to `.opencode/plugins/` in your project (or `~/.config/opencode/plugins/` for all projects).
+1. [Download `feweroc.js`](https://github.com/DanielStrandt/FewerOC/releases/download/v1.5.0/feweroc.js).
+2. Copy it to `.opencode/plugins/feweroc.js` in your project (or
+   `~/.config/opencode/plugins/feweroc.js` for all projects).
 3. Run `/reload` in OpenCode.
 
-That's it. No configuration, no `npm install`, no account, no options.
+That's it. No `npm install`, config file, or account.
 
-Full instructions, including uninstall and upgrade: [INSTALL.md](INSTALL.md).
+**Requires:** OpenCode v2.5 or newer. Directly validated on v2.5.1 with Windows
+11 and DeepSeek V4 Flash via DeepInfra. Other v2.5+ builds, operating systems,
+and models are expected to work but have not been directly validated. Full
+upgrade, uninstall, and checksum instructions: [INSTALL.md](INSTALL.md).
 
 ---
 
