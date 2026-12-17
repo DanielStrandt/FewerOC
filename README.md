@@ -1,177 +1,178 @@
 # FewerOC
 
-**Same coding tasks. About one-third fewer tokens on context-heavy work.**
+**Spend fewer tokens. Get more out of OpenCode.**
 
-Your agent does not need to pay for the same context over and over. FewerOC is
-a small [OpenCode](https://opencode.ai) plugin that reduces what gets re-sent
-with each model request: noisy logs, old file reads, bulky JSON, and duplicate
-tool results. It works locally with deterministic rules. **No extra model
-calls. No configuration. No telemetry. One file.**
+Across 1,120 live coding episodes, FewerOC used **32.5% fewer total tokens**
+and cut **estimated API cost per verified successful task by 23.4%**. On
+context-heavy work, token savings reached **34.5%**, with comparable observed
+task completion in the tested environment. These live results were measured on
+v1.3.2; the current v1.5.0 release was verified separately.
+
+FewerOC is a free, automatic token optimization plugin built for
+[OpenCode](https://opencode.ai). It reduces redundant context sent to your AI
+model, so long sessions spend less on information the model has already seen
+while keeping important coding context available.
+
+**One file · Zero configuration · No package dependencies · Zero telemetry**
 
 **Proprietary freeware — free for personal and commercial use.**
 
-[Download `feweroc.js`](https://github.com/DanielStrandt/FewerOC/releases/download/v1.5.0/feweroc.js) · [Install in three steps](INSTALL.md) · [See the evidence](BENCHMARK.md) · [Read the license](LICENSE.txt)
+[⬇ Download FewerOC v1.5.0](https://github.com/DanielStrandt/FewerOC/releases/download/v1.5.0/feweroc.js) · [All releases](https://github.com/DanielStrandt/FewerOC/releases) · [Installation guide](INSTALL.md) · [Benchmark evidence](BENCHMARK.md) · [License](LICENSE.txt)
 
-Current release: **v1.5.0** · 78,241 bytes · SHA-256:
-`67F52EE5C8498777E8F019A5CF581FCAC0538912615C81BF0A9B255DA10AFF5C`
+## Measured savings, not just smaller prompts
 
----
+FewerOC was evaluated across **1,120 live coding episodes** and **191.4 million
+provider-reported tokens**, comparing complete tasks with and without the
+plugin. Every task was checked against its project's own verification tests.
 
-## Why use it
+| Metric | General workloads | Context-heavy workloads |
+|---|---:|---:|
+| Total token savings | **29.0%** | **34.5%** |
+| Estimated API cost savings | 22.6% | 24.4% |
+| Estimated cost savings per verified success | 21.7% | 24.7% |
+| Task completion without FewerOC | 96.8% | 95.4% |
+| Task completion with FewerOC | 95.7% | 95.7% |
+| Average execution-time reduction | 4.3% | 1.9% |
 
-- **Spend fewer tokens on repetition.** Long sessions, noisy builds, and large
-  repositories can keep resending information the model has already seen.
-- **Keep your history.** FewerOC adjusts only the outgoing request. Persisted
-  OpenCode conversation history is never rewritten.
-- **Keep the clues.** Errors, warnings, file locations, and expected/got values
-  remain available when logs are reduced.
-- **Recover exact originals.** Omitted content gets a digest-verified handle
-  bound to the session and project that produced it.
-- **Install it and move on.** One file, no external dependencies, no account,
-  and no options to tune.
+Across both suites combined: **37.1 million fewer tokens**, **23.4% lower
+estimated cost per verified success**, and **zero plugin errors in 560
+plugin-enabled episodes**. Cost per success includes the cost of unsuccessful
+attempts. The observed completion rates were comparable; the results do not
+establish identical task quality on every workload.
 
-## Measured results
+**Evidence context:** These live results come from the historical **v1.3.2**
+optimization build, tested with OpenCode v2.5.1 on Windows 11 and DeepSeek V4
+Flash via DeepInfra. The distributed **v1.5.0** file adds security and
+retention corrections. It passed separate deterministic, regression, soak,
+and installation checks, but has not undergone a new full live campaign.
+Monetary figures use recorded provider list prices, not invoices. Results vary
+by workload and model; the context-heavy suite intentionally favors workloads
+with more compressible context.
 
-Across two internal live validation suites: **1,120 coding episodes** and
-**191,382,887 provider-reported tokens**. Each episode's task result was
-checked with the project's own tests.
-
-| Suite | Episodes | Pooled token savings | 95% CI |
-|---|---:|---:|---|
-| Material-rich (long sessions, logs, large repos/JSON) | 560 | **34.5%** | 25.9–40.1% |
-| General all-category | 560 | **29.0%** | 17.0–35.7% |
-
-- **60.5% estimated reduction** in the 10-scenario deterministic
-  identical-request benchmark.
-- Task completion: **268/280 with FewerOC vs 267/280 without** (material suite);
-  **268/280 vs 271/280** (general suite). These observed differences are within
-  model sampling variance.
-- **0 plugin errors** across all 1,120 episodes.
-- **0 observed request-growth violations** across the 10 deterministic
-  scenarios, under the stated estimator-based measurement method.
-- Median paired-episode savings: 28.2% (material), 15.4% (general).
-- Estimated cost per verified successful task: **$0.0042 vs $0.0055** (material suite, list prices).
-- Estimated monetary savings: **24.4%** (material), **22.6%** (general) — *estimated from recorded provider list prices, not invoices.*
-
-**What those numbers mean:** the live suites ran on the historical **v1.3.2**
-build, not the distributed **v1.5.0** file. Version 1.5.0 adds recovery
-isolation and retention corrections; it passed a deterministic benchmark,
-330-request soak, security regressions, and smoke tests. No new live campaign
-was run on 1.5.0. The material-rich suite deliberately favors workloads with
-compressible context; the general suite is the broader estimate. Four small
-categories in the general suite averaged slightly negative, and one very large
-greenfield category was unreliable in both arms. See [BENCHMARK.md](BENCHMARK.md)
-and [full per-category results](benchmarks/RESULTS.md).
-
----
+[Full benchmark report](BENCHMARK.md) · [Per-category results](benchmarks/RESULTS.md) · [Methodology](benchmarks/METHODOLOGY.md) · [Verify the statistics](benchmarks/REPRODUCE.md)
 
 ## Install in three steps
 
 1. [Download `feweroc.js`](https://github.com/DanielStrandt/FewerOC/releases/download/v1.5.0/feweroc.js).
-2. Copy it to `.opencode/plugins/feweroc.js` in your project (or
-   `~/.config/opencode/plugins/feweroc.js` for all projects).
+2. Place it at `.opencode/plugins/feweroc.js` in your project.
 3. Run `/reload` in OpenCode.
 
-That's it. No `npm install`, config file, or account.
+That's it. No `npm install`, configuration file, account, or additional API
+key. For all projects, use `~/.config/opencode/plugins/feweroc.js` on macOS or
+Linux, or `%USERPROFILE%\.config\opencode\plugins\feweroc.js` on Windows.
 
-**Requires:** OpenCode v2.5 or newer. Directly validated on v2.5.1 with Windows
-11 and DeepSeek V4 Flash via DeepInfra. Other v2.5+ builds, operating systems,
-and models are expected to work but have not been directly validated. Full
-upgrade, uninstall, and checksum instructions: [INSTALL.md](INSTALL.md).
+**Requirements:** OpenCode v2.5 or newer. Directly validated on v2.5.1; other
+v2.5+ builds, operating systems, and models have not been directly validated.
+See [INSTALL.md](INSTALL.md) for upgrade, uninstall, and checksum instructions.
 
----
+## Why FewerOC?
 
-## What it does
+AI coding agents repeatedly send accumulated context to their models. As a
+session grows, that can mean thousands of lines of logs, previously inspected
+files, large structured responses, and duplicate tool results. FewerOC
+automatically reduces eligible older context before each model request.
 
-On every model request, a deterministic local router inspects the outgoing
-context and proposes smaller views of **old, completed tool results**:
-
-- **Logs** — strips ANSI/progress noise, collapses exact and counter-varying repetition, keeps every error, warning, and location line.
-- **Source reads** — older reads become declaration skeletons (20+ languages, exact-text fallback).
-- **Superseded reads** — folded to one-line records only when a newer full copy is retained in the same request.
-- **JSON/JSONL** — lossless re-encoding (schema-once rows), values never altered.
-- **Fetched prose** — exact extractive paragraph selection; never paraphrased.
-- **Duplicates** — byte-identical results collapse to a pointer.
-- **Tool catalog** — session-sticky pruning, only when the schema saving is large.
-
-Omitted content is bound to the session and project that produced it. A valid
-handle cannot recover content from another session or project, and changed
-workspace files are never served as the original.
-
-**Protected from all transformations:** system and user messages, tool-call
-pairings, the newest results, files you named in the current message, files
-under active edit, error-typed results, and exact-output requests.
-
-Omitted content carries a `fw_…` handle. `feweroc_expand` returns the exact
-original bytes (SHA-256 verified), a line range, or up to eight ranges per call.
-
-## How admission works
-
-OpenCode does not expose provider tokenizers to plugins, so FewerOC uses
-conservative interval estimates. Every candidate transformation must pass
-same-request accounting that includes **all** added bytes — handle headers,
-recovery tool schema, option deltas — against the bytes removed:
-
-> `lower(baseline mutable) − upper(candidate mutable) ≥ 0` and above a materiality threshold.
-
-If that inequality fails, the native request is sent unchanged. No request-growth
-violations were observed in the deterministic validation benchmark under its
-stated measurement method (0 of 10 scenarios). This is an estimator-based
-admission rule, not a mathematical proof against every provider tokenizer.
-
-If FewerOC is idle (nothing worth compressing), it adds no model-visible
-content: no tool schemas, no handles, no system text. Its own tool listing
-lines are removed from the request. Runtime overhead is local CPU only,
-bounded by a 400 ms deadline after which the native request passes through.
-
-## Privacy and security
-
-- No network calls, no telemetry, no accounts, no phone-home.
-- Imports only Node builtins: `node:fs`, `node:path`, `node:crypto`.
-- No source maps, no embedded private source, no subprocesses, no `eval`.
-- Local counters only; `/feweroc-status` shows estimated same-request savings.
-- Recovery artifacts: ≤4,000,000 chars / 200 entries in memory, 1,000,000 chars
-  per artifact, durable retention 200 entries with a 7-day TTL. Details and
-  cleanup in [PRIVACY.md](PRIVACY.md).
-- Uninstall is deleting the file; cleanup instructions in [PRIVACY.md](PRIVACY.md).
-
-See [SECURITY.md](SECURITY.md) for the threat model, reporting process, and
-known limitations.
-
-## Requirements and compatibility
-
-- **Validated:** OpenCode v2.5.1 desktop/CLI on Windows 11; model `deepinfra/deepseek-ai/DeepSeek-V4-Flash-0731`.
-- **Expected but unverified:** other OpenCode v2.5+ builds, other operating systems, other providers/models.
-- **Not claimed:** equivalent savings across models; future OpenCode versions.
-
-## Licensing
-
-Proprietary freeware. Free to use personally, professionally, and commercially.
-See [LICENSE.txt](LICENSE.txt) for the full terms, including restrictions on
-redistribution and competing products. A short license notice is embedded in
-the artifact header; the full terms are in [LICENSE.txt](LICENSE.txt).
-
-## Documentation
-
-| Document | Contents |
+| Without FewerOC | With FewerOC |
 |---|---|
-| [INSTALL.md](INSTALL.md) | Install, upgrade, uninstall, verify checksum |
-| [FAQ.md](FAQ.md) | Common questions and honest limits |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | 28-component design and data flow |
-| [BENCHMARK.md](BENCHMARK.md) | Results, methodology, limitations |
-| [benchmarks/RESULTS.md](benchmarks/RESULTS.md) | Full per-category tables |
-| [benchmarks/REPRODUCE.md](benchmarks/REPRODUCE.md) | Recompute stats; black-box A/B tool |
-| [SECURITY.md](SECURITY.md) | Security model and vulnerability reporting |
-| [PRIVACY.md](PRIVACY.md) | What is observed, stored, and sent |
-| [SUPPORT.md](SUPPORT.md) | Support policy and issue template |
-| [CHANGELOG.md](CHANGELOG.md) | Version history |
-| [release/RELEASE_NOTES.md](release/RELEASE_NOTES.md) | This release |
+| Repeated verbose logs | Compact views that retain diagnostics |
+| Large repetitive JSON and JSONL | Lossless structural compaction |
+| Older source reads | Smaller, recoverable representations |
+| Superseded reads | One-line records when a newer full copy is retained |
+| Duplicate tool results | References to retained content |
+| Large tool catalogs | Selective schema reduction when savings are material |
 
----
+Fetched prose uses exact extractive selection, never model-written summaries.
+Source reads can become declaration skeletons across 20+ languages, with an
+exact-text fallback. The reductions use deterministic local rules and make
+**no additional model calls**.
 
-*FewerOC is an independent project. It is not affiliated with, endorsed by, or
-sponsored by OpenCode or any model provider. Benchmark figures describe the
-validated environment and workload; your results will vary. The per-request
-admission rule reduces estimated request size; it does not guarantee
-whole-task token or cost reductions for every workload.*
+FewerOC is most useful in long sessions, existing repositories, verbose test
+suites, large API responses, and repeated file inspection. Small one-shot
+tasks usually have less context to reduce.
 
+## Designed to protect your work
+
+FewerOC changes the **outgoing request**, not persisted OpenCode conversation
+history. System and user messages, tool-call pairings, the newest results,
+files named in your current message, active edit targets, error-typed results,
+and exact-output requests are protected from transformation. Log reduction
+retains errors, warnings, locations, and expected/got values.
+
+Reduced content carries a `fw_…` recovery handle. `feweroc_expand` can return
+the exact original bytes, a line range, or up to eight ranges per call. Recovery
+verifies the digest and is bound to the session and project that produced the
+content. Availability is subject to the documented storage and retention
+limits; changed workspace files are never served as the original.
+
+Every candidate reduction passes conservative same-request accounting that
+includes added handles, recovery schemas, and other overhead. If the estimated
+gain is too small or an internal check fails, FewerOC sends the native request.
+OpenCode does not expose provider tokenizers to plugins, so this is an
+**estimator-based rule**, not a guarantee for every tokenizer.
+
+The v1.5.0 artifact passed **58/58 unit and integration tests**, a 330-request
+compression-heavy soak, and a deterministic replay showing **60.5% estimated
+reduction with zero observed request-growth violations** under its stated
+estimator. A 400 ms local deadline bounds routing before native fallback.
+These protections reduce risk; they do not guarantee identical model behavior
+or savings on every task.
+
+[Technical architecture](ARCHITECTURE.md) · [Security model](SECURITY.md)
+
+## See your savings
+
+Run `/feweroc-status` inside OpenCode to inspect local activity and estimated
+request-level savings. For a whole-task comparison on your own project and
+model, use the published [black-box A/B tool](benchmarks/REPRODUCE.md).
+
+## Privacy
+
+FewerOC runs locally inside OpenCode. It makes **no plugin-initiated network
+calls**, collects no telemetry, and needs no additional credentials or external
+optimization service. OpenCode still communicates with your configured model
+provider as usual.
+
+Omitted tool output may be held in bounded local recovery storage. The limits,
+retention period, and cleanup steps are in [PRIVACY.md](PRIVACY.md). To
+uninstall, remove the plugin file and reload OpenCode.
+
+## Transparent evidence
+
+The public package includes raw episode records, statistical verification
+tools, unsuccessful runs, unfavorable workload results, and methodological
+limitations. Four small-task categories in the general suite averaged slightly
+negative, and one very large greenfield category in the context-heavy suite
+was unreliable in both arms at this model tier. Equivalent savings across
+other models or providers, whole-task cost savings, and matching task quality
+are not guaranteed.
+
+| Resource | What it covers |
+|---|---|
+| [Benchmark report](BENCHMARK.md) | Performance, validation, and limitations |
+| [Detailed results](benchmarks/RESULTS.md) | Every tested workload category |
+| [Reproduction guide](benchmarks/REPRODUCE.md) | Statistics verification and your own A/B runs |
+| [Methodology](benchmarks/METHODOLOGY.md) | How the numbers were computed |
+| [Architecture](ARCHITECTURE.md) | Technical design and data flow |
+| [Installation](INSTALL.md) | Setup, upgrades, and checksums |
+| [Security](SECURITY.md) | Protections, limits, and vulnerability reporting |
+| [Privacy](PRIVACY.md) | Local data handling and cleanup |
+| [FAQ](FAQ.md) | Common questions |
+| [Changelog](CHANGELOG.md) | Release history |
+
+## Free for individuals and teams
+
+FewerOC is **proprietary freeware**, available without charge for personal,
+professional, and commercial use. No subscription, account, or activation.
+The [full license](LICENSE.txt) explains the limits on redistribution and
+competing products. The runtime file contains a short license notice.
+
+## Feedback
+
+Tried FewerOC? Share your OpenCode version, model, workload type, and observed
+results through [GitHub Issues](https://github.com/DanielStrandt/FewerOC/issues).
+If it helps your work, consider starring the repository so others can find it.
+
+[⬇ Download FewerOC v1.5.0](https://github.com/DanielStrandt/FewerOC/releases/download/v1.5.0/feweroc.js)
+
+*FewerOC is an independent product and is not affiliated with or endorsed by
+OpenCode or any model provider.*
