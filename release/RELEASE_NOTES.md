@@ -1,56 +1,74 @@
-# FewerOC 1.5.1 — release notes
+# FewerOC 1.5.4 — release notes
 
 **Proprietary freeware — free for personal and commercial use.**
 
-This is a validation and documentation release. **No optimization-logic changes**
-were made relative to 1.5.0; the artifact version/banner changed and the full
-two-model matrix was run on the v1.5.1 build.
+This release includes **all changes since v1.5.1**: the v1.5.2 provider-metadata
+protection fix, v1.5.3 status/reset fixes, and v1.5.4 large-context deadline and
+estimator performance fixes. v1.5.2 and v1.5.3 were not published separately.
 
-- Artifact: `feweroc.js`, 78,246 bytes
-- SHA-256: `F8A8E4BA53B0A22FBB7FE0EF0403D1A219E95017AC0196E9E1FCEE930013FD81`
+- Artifact: `feweroc.js`, **81,453 bytes**
+- SHA-256: `918ED3D95729F8E7B6723FACC807F341BDD26574750C995DE7E7EB157B7D9D09`
 
-## Validation results
+## What changed
 
-| Model | Suite | Episodes | Base tokens | Plugin tokens | Pooled savings | 95% CI |
-|---|---|---:|---:|---:|---:|---|
-| DeepSeek V4 Flash | Material-rich | 560 | 69,406,041 | 48,823,969 | **29.65%** | 22.5–33.6% |
-| DeepSeek V4 Flash | General | 560 | 41,984,295 | 30,001,197 | **28.54%** | 12.4–37.0% |
-| Nemotron 3.5 Lightning | Material-rich | 560 | 249,621,582 | 135,731,334 | **45.63%** | 28.7–51.2% |
-| Nemotron 3.5 Lightning | General | 560 | 144,944,542 | 92,689,096 | **36.05%** | 10.3–47.0% |
-| **All tests** | **All suites** | **2,240** | **505,956,460** | **307,245,596** | **39.27%** | 30.0–45.4% |
+- **Large-context deadline fix (v1.5.4):** the internal token estimator was
+  rewritten as an equivalent manual scanner (verified identical estimates on
+  5,057 sample texts), making large-context routing several times faster. The
+  cooperative candidate-generation budget is now **1,500 ms** (was 400 ms).
+  Once the whole-request admission gate has been computed, the request is
+  applied instead of being discarded for exceeding the deadline after the gate.
+  This fixes large rewrite sessions where every request was rejected by
+  `deadline`.
+- Optimized `statusLine` to scan lines rather than run a whole-text `.*` regex.
+- **Status/reset fixes (v1.5.3):** `/feweroc-reset` starts at zero and stays at
+  zero until real requests arrive; status/reset report prompts are routed with a
+  throwaway stats copy and excluded from counters; stats writes are snapshotted
+  and serialized. `/feweroc-status` shows requests seen/optimized, estimated
+  tokens saved and percent of baseline on optimized requests, average saved per
+  optimized request, baseline/committed estimates, top span contributors,
+  rejection reasons, and shared-counter/local-estimate notes.
+- **Provider-metadata protection fix (unpublished v1.5.2 build; included here):**
+  local tool results carrying `providerMetadata` are eligible again;
+  provider-owned results are protected by `providerExecuted === true` or
+  non-null `native` metadata. Cache hints, opaque media/file content, non-string
+  errors, and unknown result types remain protected.
+- Version/banner updated to 1.5.4; banner encoding is UTF-8.
 
-- Total tokens measured: **813,202,056**.
+## Validation on v1.5.4
+
+- Unit/integration tests: **61/61 pass**, including a large-rewrite context
+  regression test under the cooperative budget.
+- Deterministic benchmark: **60.49%** estimated reduction, **7 scenarios**,
+  **0** observed request-growth violations under the stated estimator
+  (estimator output is value-equivalent).
+- Black-box replay: **57.6%** serialized-byte reduction (8,733,255 → 3,701,383).
+
+## Live validation evidence (v1.5.1 build)
+
+The 2,240-episode live matrix was **not rerun for v1.5.4**. Those results belong
+to the v1.5.1 build (`feweroc.js`, 78,246 bytes, SHA-256
+`F8A8E4BA53B0A22FBB7FE0EF0403D1A219E95017AC0196E9E1FCEE930013FD81`):
+
+- Total tokens measured: **813,202,056** (505,956,460 base → 307,245,596 plugin; 198,710,864 saved).
+- DeepSeek V4 Flash: **29.65%** material-rich, **28.54%** general (combined 29.24%).
+- Nemotron 3.5 Lightning: **45.63%** material-rich, **36.05%** general (combined 42.11%).
+- All tests token-weighted: **39.27%** (95% CI 30.0–45.4%).
 - Verified completion: **1,056/1,120 plugin vs 1,068/1,120 base** (94.29% vs 95.36%; difference −1.07 percentage points, an observed difference rather than an equivalence claim). Each episode underwent functional verification; not every episode passed.
-- Paired completion outcomes: **1,019 both verified, 49 baseline-only, 37 plugin-only, 15 neither**. No formal equivalence test was performed.
+- Paired completion outcomes: **1,019 both verified, 49 baseline-only, 37 plugin-only, 15 neither**.
 - **0 plugin errors** across 2,240 episodes.
-- Deterministic benchmark: **60.5%** estimated reduction, **7 scenarios**, **0** observed request-growth violations.
-- Tests: **58/58**.
-- Estimated cost: **$17.14 → $11.31** overall (**34.0%** saved; exact raw-cost totals **$17.1443 → $11.3111**, **34.02%**; estimates from recorded list prices, not invoices).
-- Estimated cost per successful task: **$0.01605 → $0.01071** (**33.27%** lower, including unsuccessful attempts).
+- Estimated cost: **$17.14 → $11.31** overall (**34.0%** saved; exact raw-cost totals **$17.1443 → $11.3111**, **34.02%**; estimates from recorded list prices, not invoices). Cost per successful task: **$0.01605 → $0.01071** (**33.27%** lower, including unsuccessful attempts).
 - Median execution time: **14,672 → 14,708 ms** (+0.25%); mean **29,815 → 32,367 ms** (+8.56%). No speed improvement is claimed.
-
-The 39.3% all-tests figure is token-weighted; per-model combined results are
-29.2% (DeepSeek) and 42.1% (Nemotron). Report them separately when quoting a
-specific model.
-
-## Reproducibility
-
-The public `repro/` pack includes the fixture generator, exact prompts, the
-sanitized A/B harness, greenfield acceptance tests, captured deterministic
-requests, a black-box replay tool, and a statistical verifier. Raw v1.5.1
-episode records, incident/rerun evidence, and the verifier are in
-`benchmarks/data/v151/` and `benchmarks/verification/`. The experiments have not
-been independently reproduced by a third party.
 
 ## Scope and known limitations
 
-- Two models, **one provider (DeepInfra)**, **one OS (Windows 11)**, OpenCode v2.5.1.
+- Live matrix: two models, **one provider (DeepInfra)**, **one OS (Windows 11)**, OpenCode v2.5.1. v1.5.4 was not rerun through the live matrix.
 - **No head-to-head competitor benchmark**; comparisons are against native OpenCode only. See `COMPETITIVE.md`.
 - Greenfield XL remains unreliable for Nemotron; some general-suite small-task categories are negative.
-- Admission is estimator-based, not a provider-tokenizer proof. Whole-task token or cost reductions are not guaranteed.
-- JSON compaction is not universally lossless (duplicate keys, integers outside IEEE-754 safe range, high-precision decimals, exponent/trailing-zero forms, negative zero, and ambiguous schema-once headers). `FewerHistoryReducer` folds and non-handle reductions (ANSI/progress stripping, repetition/pattern culling, JSON compaction) are not expand-recoverable; superseded folds do not verify the later read succeeded. See `ARCHITECTURE.md`.
-- Reducer suspension uses shared local counters, not per-session isolation. `/feweroc-status` and `/feweroc-reset` send a prompt and may consume ordinary model tokens. The 400 ms deadline is a cooperative check, not a hard bound. No explicit prompt-cache guarantee.
-- Security review is internal, not independent.
+- Admission is estimator-based, not a provider-tokenizer proof. Whole-task token or cost reductions are not guaranteed. Status figures are conservative same-request estimates, not provider-reported counts.
+- Counters are shared across sessions in the same OpenCode profile.
+- JSON compaction is not universally lossless; `FewerHistoryReducer` folds and non-handle reductions are not expand-recoverable; superseded folds do not verify the later read succeeded. See `ARCHITECTURE.md`.
+- Reducer suspension uses shared local counters, not per-session isolation. `/feweroc-status` and `/feweroc-reset` send a prompt and may consume ordinary model tokens. The 1,500 ms budget is a cooperative check, not a hard preemptive bound. No explicit prompt-cache guarantee.
+- Security review is internal, not independent. No independent reproduction has been performed.
 - One interruption is disclosed: Nemotron material set 4 hit zero-token provider failures when credits were exhausted, and set 3 was contaminated at the end by the same condition. Sets 3–4 were rerun after funds were restored; sets 1–2 were kept. Interrupted batches were replaced, not trimmed; no episodes were excluded from the final retained matrix. Available rerun evidence is in `benchmarks/data/v151/incident/`.
 
 ## Licensing
@@ -61,9 +79,13 @@ legal certification is claimed.
 
 ## Upgrading
 
-Replace the plugin file and run `/reload`. Recovery artifacts created by older
-versions may be unavailable under the current session/project authorization and
-retention rules (session/project binding, 512,000-character persistence cap,
-200-entry index, 7-day TTL); if a handle is rejected, re-read or re-run the
-original tool to recreate it. Native OpenCode history is not modified by
-upgrading.
+Remove any old `feweroc.ts` file from `.opencode/plugins/` (project and global
+folders), replace old `feweroc.js` with the v1.5.4 file, and run `/reload`. Do not
+leave both files installed. Old pre-1.5 builds could treat mere
+`providerMetadata` presence as protection and admit nothing.
+
+Recovery artifacts created by older versions may be unavailable under the
+current session/project authorization and retention rules (session/project
+binding, 512,000-character persistence cap, 200-entry index, 7-day TTL); if a
+handle is rejected, re-read or re-run the original tool to recreate it. Native
+OpenCode history is not modified by upgrading.

@@ -126,6 +126,13 @@ mathematical proof against every provider tokenizer or serializer.**
   search grouping, revision/write folds, read omission, web extraction). They
   do not block byte-identical duplicate/subset pointers, JSON compaction, or
   shell normalization.
+- Tool-result parts are treated as provider-owned and protected when
+  `providerExecuted === true` or non-null `native` metadata is present;
+  cache-hinted parts (`cache` non-null/non-empty) are also protected. A
+  `providerMetadata` value alone on a local tool result is **not** a protection
+  trigger (v1.5.2 compatibility fix); `providerMetadata` is preserved on
+  replaced local parts. Opaque content (media/file parts, non-string errors,
+  unknown result types) remains protected.
 - Shell head/tail omission and search grouping retain lines matching
   diagnostic patterns (errors, warnings, locations, expected/got values,
   codes, exit status). This is text-pattern based and is **not** a formal
@@ -158,12 +165,15 @@ mathematical proof against every provider tokenizer or serializer.**
   unexpired artifact whose handle names a read tool.
 - Reducer suspension is shared local plugin state persisted in OpenCode plugin
   storage; counters and suspension are not isolated per session.
-- The 400 ms deadline is checked cooperatively at several points (subset scan,
-  span loop, before the gate, before apply). It is not a hard preemptive
-  execution bound, and the apply loop itself is not deadline-checked. A checked
-  deadline overrun before apply returns the native request. Exceptions are
-  caught and own tools are stripped, but replacements already applied are not
-  guaranteed to be rolled back.
+- The **1,500 ms** cooperative candidate-generation budget is checked at the
+  subset scan and span loop. It is not a hard preemptive execution bound, and
+  the apply loop itself is not deadline-checked. If the budget expires before
+  candidate generation finishes, the native request is returned. Once the
+  whole-request gate has been computed, the request is applied rather than
+  discarded for exceeding the budget after the gate (v1.5.4 fix); discarding
+  completed work saved no time and caused large-context requests to be rejected
+  by deadline. Exceptions are caught and own tools are stripped, but
+  replacements already applied are not guaranteed to be rolled back.
 - There is no explicit provider prompt-cache optimization. System text (apart
   from own tool listings) and persisted history are untouched, and views are
   deterministic for a given request. When an older span is first transformed,
@@ -228,6 +238,22 @@ guaranteed to be identical to native.
 reports. The slash commands call `ctx.session.prompt` to display the report, so
 **manually requesting them sends a prompt and may consume ordinary model
 tokens**. Automatic optimization makes no auxiliary model calls.
+
+- Report prompts (recognized by the `[FewerOC local report` marker) are routed
+  with a throwaway stats copy: they may still be optimized for that request, but
+  they do not increment counters or change the last decision.
+- `/feweroc-reset` replaces counters with a fresh zeroed state (`lastReason =
+  reset`), persists it through a serialized write queue, and then sends its own
+  excluded report prompt. An immediate `/feweroc-status` therefore shows zero
+  until real requests arrive.
+- Counters are plugin-profile-wide, shared across sessions in the same OpenCode
+  profile. Status reports requests seen/optimized, estimated tokens saved,
+  percent of baseline on optimized requests, average saved per optimized
+  request, baseline/committed estimates, module contributors, and rejection
+  reasons. Savings are conservative same-request estimator deltas across
+  optimized requests, not provider-reported counts or whole-task guarantees.
+- Persisted stats writes are snapshotted and serialized so an older in-flight
+  write cannot overwrite a reset.
 
 ## What is deliberately absent
 

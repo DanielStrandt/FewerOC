@@ -1,5 +1,13 @@
 # Benchmark results and methodology
 
+> **Build attribution:** the 2,240-episode live matrix below was measured on
+> **v1.5.1** (`feweroc.js`, 78,246 bytes, SHA-256 `F8A8E4…`). It was not rerun
+> on v1.5.4. v1.5.4 includes all changes since v1.5.1: the v1.5.2 tool-result
+> protection fix, v1.5.3 status/reset fixes, and v1.5.4 large-context deadline
+> and estimator performance fixes (v1.5.2/v1.5.3 unpublished separately).
+> v1.5.4 was verified with 61/61 unit/integration tests, deterministic
+> benchmark/replay, and black-box replay.
+
 All live-matrix figures below were recomputed from the raw v1.5.1 episode
 records shipped in [`benchmarks/data/v151/`](benchmarks/data/v151/) using
 [`benchmarks/verification/verify-v151.mjs`](benchmarks/verification/verify-v151.mjs).
@@ -18,7 +26,8 @@ paired outcomes, and median/mean execution times.
 | Pricing basis (estimates) | DeepSeek: input $0.06/M, cache read $0.015/M, output $0.18/M. Nemotron: input $0.06/M, cache read $0.03/M, output $0.16/M |
 | Measurement | Provider-reported `step_finish` token totals per episode |
 | Verification | Functional verification executed after each run (project tests or injected greenfield acceptance tests; records pass/fail, not every episode passed) |
-| Distributed artifact | v1.5.1 `feweroc.js`, SHA-256 `F8A8E4…` (78,246 bytes) |
+| Live-matrix artifact | v1.5.1 `feweroc.js`, SHA-256 `F8A8E4…` (78,246 bytes) |
+| Current release artifact | v1.5.4 `feweroc.js`, SHA-256 `918ED3D9…` (81,453 bytes); protection/status/deadline fixes, not live-matrix rerun |
 
 ## Matrix
 
@@ -74,16 +83,18 @@ the internal interval estimator, cross-checked with a bytes/4 estimator.
 |---|---:|
 | Scenarios | **7** |
 | Estimated tokens, baseline | 3,060,657 |
-| Estimated tokens, plugin | 1,209,354 |
+| Estimated tokens, plugin (v1.5.2 routing; unchanged through v1.5.4) | 1,209,349 |
 | Estimated reduction | **60.49%** (60.5%) |
 | Bytes reduction, captured requests | 57.5% (8,749,055 → 3,717,183) |
 | Request-growth violations under the estimator | **0** |
 
 The black-box replay tool (`repro/replay-offline.mjs`) measures serialized hook
 events rather than the raw captured-request byte totals: it reports 57.6%
-(8,733,255 → 3,701,383) on the v1.5.1 artifact. This benchmark measures the
+(8,733,255 → 3,701,383) on the v1.5.4 artifact. This benchmark measures the
 maximum effect on fixed request streams; it is not a whole-task savings claim,
-and its token counts are estimator-based, not provider-reported.
+and its token counts are estimator-based, not provider-reported. v1.5.4 keeps
+the v1.5.2 routing behavior; its estimator rewrite is value-equivalent and its
+deadline change only affects large-context admission timing.
 
 ## Operational and cost figures
 
