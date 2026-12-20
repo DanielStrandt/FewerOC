@@ -7,15 +7,21 @@ no settings, no telemetry, no auxiliary model calls.
 
 **Proprietary freeware — free for personal and commercial use.**
 
-[**Download feweroc.js v1.5.4**](https://github.com/DanielStrandt/FewerOC/releases/download/v1.5.4/feweroc.js) · [Install in 3 steps](#install) · [Full evidence](BENCHMARK.md) · [License](LICENSE.txt)
+[**Download feweroc.js v1.5.5**](https://github.com/DanielStrandt/FewerOC/releases/download/v1.5.5/feweroc.js) · [Install in 3 steps](#install) · [Full evidence](BENCHMARK.md) · [License](LICENSE.txt)
 
-**v1.5.4:** 81,453 bytes · SHA-256 `918ED3D95729F8E7B6723FACC807F341BDD26574750C995DE7E7EB157B7D9D09`
+**v1.5.5:** 81,459 bytes · SHA-256 `4E06B574412987384578EB1CB28DC5F16CB30FB1DC641F989421E251578504A9`
 
-## What’s new in v1.5.4
+## What’s new in v1.5.5
 
-v1.5.4 includes **all changes since v1.5.1**; v1.5.2 and v1.5.3 were not
-published separately and their fixes are folded into this release.
+v1.5.5 includes **all changes since v1.5.1**. v1.5.2 and v1.5.3 were
+internal builds; v1.5.4 was published previously and is superseded by this release.
 
+- **Large-context risk-floor fix:** the omission risk floor now scales with the
+  mutable envelope being changed (3% for long sessions, 6% for sessions under 16
+  spans), not the whole request. Previously a huge context with a small
+  compressible tool output could never clear the floor (for example 3% of a
+  2.3M-token request = 70k tokens required while the compressible span was only
+  ~8k), so every candidate became `below_threshold`.
 - **Large-context deadline fix:** the internal token estimator was rewritten to
   an equivalent manual scanner (verified identical on 5,057 sample texts), making
   large-context routing several times faster. The cooperative candidate-generation
@@ -30,15 +36,15 @@ published separately and their fixes are folded into this release.
   `providerMetadata` are eligible again; provider-owned results are protected by
   `providerExecuted === true` or non-null `native` metadata. Cache hints and
   opaque content remain protected.
-- **Validation on v1.5.4:** **61/61 tests**; deterministic benchmark **60.49%**
+- **Validation on v1.5.5:** **62/62 tests**; deterministic benchmark **60.49%**
   (7 scenarios, 0 observed request-growth violations); replay **57.6%**
   serialized-byte reduction.
 
 ## Live evidence (validated on the v1.5.1 build)
 
 **The 2,240-episode live matrix was measured on v1.5.1 (`F8A8E4…`), not rerun on
-v1.5.4.** v1.5.4 includes all changes since v1.5.1, not optimization logic or
-provider-call behavior.
+v1.5.5.** The newer risk-floor and admission changes can alter which requests
+are optimized, so those live results must not be presented as a v1.5.5 measurement.
 
 **2,240 live coding episodes** across two tested model families, two suites, and
 four independent sets per suite/model. **813,202,056 provider-reported tokens
@@ -63,7 +69,7 @@ unreliable for Nemotron. Full tables: [benchmarks/RESULTS-v151.md](benchmarks/RE
 
 ## Install
 
-1. [Download `feweroc.js`](https://github.com/DanielStrandt/FewerOC/releases/download/v1.5.4/feweroc.js).
+1. [Download `feweroc.js`](https://github.com/DanielStrandt/FewerOC/releases/download/v1.5.5/feweroc.js).
 2. Copy it to `.opencode/plugins/feweroc.js` in your project (or `~/.config/opencode/plugins/feweroc.js` for all projects).
 3. Run `/reload` in OpenCode.
 
@@ -106,7 +112,8 @@ is estimated smaller. Persisted OpenCode history is never modified.
 ## Scope and limitations
 
 - **Two models, one provider (DeepInfra), one OS (Windows 11), OpenCode v2.5.1.** Other providers, operating systems, and models are unverified.
-- **v1.5.4 live-matrix status:** the 2,240-episode live matrix was not rerun after v1.5.1; those numbers belong to v1.5.1. v1.5.4 includes all changes since v1.5.1 and is verified by 61/61 tests, deterministic benchmark, and replay.
+- **v1.5.5 live-matrix status:** the 2,240-episode live matrix was not rerun after v1.5.1; those numbers belong to v1.5.1. v1.5.5 includes all changes since v1.5.1 and is verified by 62/62 tests, deterministic benchmark, and replay.
+- **Test availability:** the 62/62 unit/integration result is from the internal test suite, which is not included in this public package. The live-data verifier and deterministic replay tools are included.
 - **No head-to-head competitor benchmark.** Comparisons are against native OpenCode only; no superiority claim is made. See [COMPETITIVE.md](COMPETITIVE.md).
 - **Observed completion is not proven equivalent.** The 1.07-point difference is reported, not dismissed as sampling noise; paired outcomes were 1,019 both verified, 49 baseline-only, 37 plugin-only, and 15 neither.
 - **Wall time:** median 14,672 → 14,708 ms (+0.25%); mean 29,815 → 32,367 ms (+8.56%). No speed improvement is claimed.

@@ -1,9 +1,24 @@
 # Changelog
 
-## 1.5.4 — large-context deadline and estimator performance fixes (includes all changes since 1.5.1)
+## 1.5.5 — risk-floor fix for large contexts (includes all changes since 1.5.1)
 
-- This is the public release after 1.5.1; v1.5.2 and v1.5.3 were not published
-  separately and their changes are included here.
+- Fixed the omission risk floor: it now scales with the mutable envelope being
+  changed (3% for sessions ≥16 spans, 6% for shorter sessions), not the whole
+  request. Previously a huge context with a small compressible tool output could
+  never clear the floor (e.g. 3% of a 2.3M-token request = 70k tokens required
+  while the compressible span was only ~8k), so every candidate became
+  `below_threshold`. Added a regression test for this case.
+- Tests: **62/62 pass**.
+- Includes the previously published v1.5.4 large-context deadline/estimator
+  fixes, plus the v1.5.3 status/reset and v1.5.2 provider-metadata fixes from
+  internal builds.
+- Deterministic benchmark: 60.49%, 7 scenarios, 0 request-growth violations;
+  replay 57.6% serialized-byte reduction.
+- Live matrix remains attributed to v1.5.1 (`F8A8E4…`); not rerun for v1.5.5.
+
+## 1.5.4 — large-context deadline and estimator performance fixes (previously published)
+
+- This version was published previously; its changes are included in 1.5.5.
 - Rewrote the internal token estimator as an equivalent manual scanner
   (verified identical estimates on 5,057 sample texts). Large-context routing is
   several times faster; a synthetic ~1.3M-estimated-token request dropped from
