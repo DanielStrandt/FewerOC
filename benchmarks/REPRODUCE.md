@@ -3,8 +3,7 @@
 > **Build attribution:** the live matrix in `benchmarks/data/v151/` was measured
 > on v1.5.1 (`F8A8E4…`). v1.5.5 includes all changes since v1.5.1 (v1.5.2
 > provider-metadata protection fix, v1.5.3 status/reset fixes, v1.5.4
-> large-context deadline/estimator fixes, and the v1.5.5 risk-floor fix) and
-> was not rerun through the live
+> large-context deadline/estimator fixes, and the v1.5.5 risk-floor fix) and was not rerun through the live
 > matrix. v1.5.5 was verified with 62/62 tests, the deterministic benchmark
 > (60.49%), and replay (57.6% bytes).
 

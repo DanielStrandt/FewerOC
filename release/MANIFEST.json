@@ -1,18 +1,35 @@
 {
   "product": "FewerOC",
   "category": "Automated token-economy engine for OpenCode",
-  "version": "1.5.5",
-  "releaseDate": "2026-12-20",
+  "version": "1.5.6",
+  "releaseDate": "2026-12-21",
   "distributionModel": "Proprietary freeware",
   "license": "FewerOC Proprietary Freeware License (see LICENSE.txt); sole license, no prior public grant",
   "artifact": {
     "file": "feweroc.js",
     "sizeBytes": 81459,
-    "sha256": "4E06B574412987384578EB1CB28DC5F16CB30FB1DC641F989421E251578504A9",
+    "sha256": "DA91F16E8282E66D44010E6D2B92F66009DEAE79DF640FB76CBA527C08DE2CAE",
     "format": "ESM JavaScript, single file",
-    "runtimeImports": ["node:fs/promises", "node:path", "node:crypto"],
+    "runtimeImports": [
+      "node:fs/promises",
+      "node:path",
+      "node:crypto"
+    ],
     "minified": false,
     "sourceMaps": false
+  },
+  "npmPackage": {
+    "name": "feweroc",
+    "version": "1.5.6",
+    "license": "SEE LICENSE IN LICENSE.txt",
+    "entry": "feweroc.js",
+    "files": [
+      "feweroc.js",
+      "LICENSE.txt",
+      "README.md"
+    ],
+    "runtimeDependencies": [],
+    "note": "Root package.json in this repository; install via `opencode plugin add feweroc`. The tarball feweroc.js is byte-identical to the GitHub release asset (same SHA-256 as artifact above). Proprietary freeware - publishing by the copyright holder does not relicense the project."
   },
   "buildProvenance": {
     "historicalEvidenceBuild": {
@@ -24,15 +41,14 @@
       "version": "1.5.1",
       "sizeBytes": 78246,
       "sha256": "F8A8E4BA53B0A22FBB7FE0EF0403D1A219E95017AC0196E9E1FCEE930013FD81",
-      "note": "The 2,240-episode live matrix was measured on this build. v1.5.5 (including the unpublished v1.5.2/v1.5.3 changes) was not rerun through the live matrix; live-matrix evidence remains attributed to this artifact."
+      "note": "The 2,240-episode live matrix was measured on this build. v1.5.6 (including v1.5.5 and the unpublished v1.5.2/v1.5.3 changes) was not rerun through the live matrix; live-matrix evidence remains attributed to this artifact. v1.5.6 changes no optimization logic from v1.5.5 (version banner and packaging only)."
     },
     "unpublishedBuilds": {
-      "versions": ["1.5.2", "1.5.3"],
-      "note": "Not published separately; their provider-metadata protection and status/reset fixes were included in the previously published v1.5.4 and remain in v1.5.5."
-    },
-    "previousPublishedBuild": {
-      "version": "1.5.4",
-      "note": "Published on GitHub before v1.5.5; its large-context deadline and estimator fixes remain in v1.5.5."
+      "versions": [
+        "1.5.2",
+        "1.5.3"
+      ],
+      "note": "Not published separately; their provider-metadata protection and status/reset fixes were included in the previously published v1.5.4 and remain in v1.5.5/v1.5.6."
     },
     "finalArtifactChanges": [
       "v1.5.0: recovery authorization bound to host session and project; aggregate memory limits; durable retention bounds; path containment; fidelity fixes",
@@ -41,23 +57,41 @@
       "v1.5.3: status/reset report prompts routed with a throwaway stats copy and excluded from counters; reset persists zero via serialized writes; status summary reports savings percentage, average per optimized request, top contributors, and shared-counter scope",
       "v1.5.4: value-equivalent manual-scanner token estimator; cooperative candidate-generation budget 1,500 ms; completed gate results applied instead of rejected by post-gate deadline; statusLine line scan",
       "v1.5.5: omission risk floor scaled to mutable envelope (3% long sessions, 6% under 16 spans) instead of whole request; fixes all-below_threshold rejections on huge contexts with small compressible tool output",
+      "v1.5.6: packaging only - root package.json for the identical npm package (feweroc@1.5.6), in-repo .opencode/plugins/feweroc.js example copy, launch assets; version banner 1.5.5 -> 1.5.6; no optimization-logic changes",
       "Embedded license notice in artifact header"
     ],
     "verificationOnFinalArtifact": {
       "unitIntegrationTests": "62/62 pass",
-      "deterministicBenchmark": { "scenarios": 7, "estimatedSavingsPct": 60.49, "requestGrowthViolations": 0, "baseEstTokens": 3060657, "pluginEstTokens": 1209349 },
-      "replay": { "serializedBytesBefore": 8733255, "serializedBytesAfter": 3701383, "byteReductionPct": 57.6 },
+      "deterministicBenchmark": {
+        "scenarios": 7,
+        "estimatedSavingsPct": 60.49,
+        "requestGrowthViolations": 0,
+        "baseEstTokens": 3060657,
+        "pluginEstTokens": 1209349
+      },
+      "replay": {
+        "serializedBytesBefore": 8733255,
+        "serializedBytesAfter": 3701383,
+        "byteReductionPct": 57.6
+      },
       "metadataProtectionRegression": "providerMetadata-only local results admitted; providerExecuted=true and native metadata protected; cache hints protected",
       "statusResetRegression": "status/reset report prompts excluded from counters; immediate status after reset reports zero; reset persists zero through serialized writes",
       "largeContextRegression": "large rewrite context admitted under the cooperative budget; post-gate deadline no longer discards completed work; estimator equivalence verified on 5,057 sample texts",
-      "behaviorComparison": "v1.5.2 deterministic replay differs from v1.5.1 only by newly eligible spans: total plugin estimate 1,209,349 vs 1,209,354 (existing-long +1, log-heavy -6 estimated tokens); the v1.5.4 estimator rewrite is value-equivalent on 5,057 tested samples; the v1.5.4 deadline change affects large-context admission timing; v1.5.5 changes the omission risk-floor denominator (mutable envelope instead of whole request), which can change large-context admission. 0 observed request-growth violations in the deterministic benchmark."
+      "behaviorComparison": "v1.5.2 deterministic replay differs from v1.5.1 only by newly eligible spans: total plugin estimate 1,209,349 vs 1,209,354 (existing-long +1, log-heavy -6 estimated tokens); v1.5.4 estimator rewrite is value-equivalent and routing behavior is unchanged from v1.5.2; v1.5.4 deadline change affects large-context admission timing; v1.5.5 changes only the omission risk-floor denominator (mutable envelope instead of whole request); v1.5.6 changes only the version banner and adds packaging (root package.json, in-repo .opencode example), with no optimization-logic changes from v1.5.5. 0 request-growth violations."
+    },
+    "previousPublishedBuild": {
+      "version": "1.5.4",
+      "note": "Published on GitHub before v1.5.5; its large-context deadline and estimator fixes remain in v1.5.5/v1.5.6."
     }
   },
   "validatedEnvironment": {
     "opencode": "2.5.1 (desktop/CLI, --standalone)",
     "operatingSystem": "Windows 11",
     "provider": "DeepInfra",
-    "models": ["deepinfra/deepseek-ai/DeepSeek-V4-Flash-0731", "deepinfra/nvidia/NVIDIA-Nemotron-3.5-Lightning"]
+    "models": [
+      "deepinfra/deepseek-ai/DeepSeek-V4-Flash-0731",
+      "deepinfra/nvidia/NVIDIA-Nemotron-3.5-Lightning"
+    ]
   },
   "evidence": {
     "liveValidationBuild": "1.5.1 (F8A8E4BA53B0A22FBB7FE0EF0403D1A219E95017AC0196E9E1FCEE930013FD81)",
@@ -67,27 +101,121 @@
     "pluginTokens": 307245596,
     "tokensSaved": 198710864,
     "pooledSavingsPct": 39.27,
-    "pooledCi95": [29.952, 45.402],
-    "verified": { "base": "1068/1120", "plugin": "1056/1120", "completionDiffPP": -1.07 },
-    "pairedCompletion": { "bothVerified": 1019, "baseOnly": 49, "pluginOnly": 37, "neitherVerified": 15 },
+    "pooledCi95": [
+      29.952,
+      45.402
+    ],
+    "verified": {
+      "base": "1068/1120",
+      "plugin": "1056/1120",
+      "completionDiffPP": -1.07
+    },
+    "pairedCompletion": {
+      "bothVerified": 1019,
+      "baseOnly": 49,
+      "pluginOnly": 37,
+      "neitherVerified": 15
+    },
     "pluginErrors": 0,
-    "costUsdEst": { "base": 17.1443, "plugin": 11.3111, "savedPct": 34.02, "perSuccessfulBase": 0.01605, "perSuccessfulPlugin": 0.01071, "perSuccessfulSavedPct": 33.27 },
-    "executionTimeMs": { "medianBase": 14672, "medianPlugin": 14708, "medianChangePct": 0.25, "meanBase": 29815, "meanPlugin": 32367, "meanChangePct": 8.56 },
+    "costUsdEst": {
+      "base": 17.1443,
+      "plugin": 11.3111,
+      "savedPct": 34.02,
+      "perSuccessfulBase": 0.01605,
+      "perSuccessfulPlugin": 0.01071,
+      "perSuccessfulSavedPct": 33.27
+    },
+    "executionTimeMs": {
+      "medianBase": 14672,
+      "medianPlugin": 14708,
+      "medianChangePct": 0.25,
+      "meanBase": 29815,
+      "meanPlugin": 32367,
+      "meanChangePct": 8.56
+    },
     "functionalVerification": "Each episode underwent functional verification (project tests or injected greenfield acceptance tests); not every episode passed.",
     "incidentEvidence": "benchmarks/data/v151/incident/ (Nemotron material sets 3-4 credit-exhaustion interruption; interrupted batches replaced, not trimmed; no episodes excluded from the final retained matrix)",
     "suites": {
       "deepseek": {
-        "material": { "episodes": 560, "baseTokens": 69406041, "pluginTokens": 48823969, "pooledSavingsPct": 29.65, "ci95": [22.515, 33.646], "medianPairSavingsPct": 19.9 },
-        "general": { "episodes": 560, "baseTokens": 41984295, "pluginTokens": 30001197, "pooledSavingsPct": 28.54, "ci95": [12.421, 37.009], "medianPairSavingsPct": 10.36 },
-        "combined": { "episodes": 1120, "baseTokens": 111390336, "pluginTokens": 78825166, "pooledSavingsPct": 29.24, "ci95": [21.627, 33.429] }
+        "material": {
+          "episodes": 560,
+          "baseTokens": 69406041,
+          "pluginTokens": 48823969,
+          "pooledSavingsPct": 29.65,
+          "ci95": [
+            22.515,
+            33.646
+          ],
+          "medianPairSavingsPct": 19.9
+        },
+        "general": {
+          "episodes": 560,
+          "baseTokens": 41984295,
+          "pluginTokens": 30001197,
+          "pooledSavingsPct": 28.54,
+          "ci95": [
+            12.421,
+            37.009
+          ],
+          "medianPairSavingsPct": 10.36
+        },
+        "combined": {
+          "episodes": 1120,
+          "baseTokens": 111390336,
+          "pluginTokens": 78825166,
+          "pooledSavingsPct": 29.24,
+          "ci95": [
+            21.627,
+            33.429
+          ]
+        }
       },
       "nemotron": {
-        "material": { "episodes": 560, "baseTokens": 249621582, "pluginTokens": 135731334, "pooledSavingsPct": 45.63, "ci95": [28.716, 51.237], "medianPairSavingsPct": 44.35 },
-        "general": { "episodes": 560, "baseTokens": 144944542, "pluginTokens": 92689096, "pooledSavingsPct": 36.05, "ci95": [10.256, 47.013], "medianPairSavingsPct": 16.83 },
-        "combined": { "episodes": 1120, "baseTokens": 394566124, "pluginTokens": 228420430, "pooledSavingsPct": 42.11, "ci95": [24.928, 49.352] }
+        "material": {
+          "episodes": 560,
+          "baseTokens": 249621582,
+          "pluginTokens": 135731334,
+          "pooledSavingsPct": 45.63,
+          "ci95": [
+            28.716,
+            51.237
+          ],
+          "medianPairSavingsPct": 44.35
+        },
+        "general": {
+          "episodes": 560,
+          "baseTokens": 144944542,
+          "pluginTokens": 92689096,
+          "pooledSavingsPct": 36.05,
+          "ci95": [
+            10.256,
+            47.013
+          ],
+          "medianPairSavingsPct": 16.83
+        },
+        "combined": {
+          "episodes": 1120,
+          "baseTokens": 394566124,
+          "pluginTokens": 228420430,
+          "pooledSavingsPct": 42.11,
+          "ci95": [
+            24.928,
+            49.352
+          ]
+        }
       }
     },
-    "deterministicBenchmark": { "scenarios": 7, "estimatedSavingsPct": 60.49, "requestGrowthViolations": 0, "baseEstTokens": 3060657, "pluginEstTokens": 1209349, "capturedBytesBase": 8749055, "capturedBytesPlugin": 3717183, "capturedBytesReductionPct": 57.51, "replayBytesReductionPct": 57.6 },
+    "deterministicBenchmark": {
+      "scenarios": 7,
+      "estimatedSavingsPct": 60.49,
+      "requestGrowthViolations": 0,
+      "baseEstTokens": 3060657,
+      "pluginEstTokens": 1209349,
+      "capturedBytesBase": 8749055,
+      "capturedBytesPlugin": 3717183,
+      "capturedBytesReductionPct": 57.51,
+      "replayBytesReductionPct": 57.6
+    },
     "unitTests": 62
   },
   "build": {

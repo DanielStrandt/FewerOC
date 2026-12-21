@@ -2,8 +2,7 @@
 
 These 2,240 live records were measured on v1.5.1 (`F8A8E4…`). v1.5.5 (including
 the unpublished v1.5.2 provider-metadata fix, v1.5.3 status/reset fixes,
-v1.5.4 large-context deadline/estimator fixes, and the v1.5.5 risk-floor fix)
-was not rerun through the live
+v1.5.4 large-context deadline/estimator fixes, and the v1.5.5 risk-floor fix) was not rerun through the live
 matrix.
 
 Four files, each containing 560 records (14 categories × 5 repetitions × 2 arms × 4 sets):
